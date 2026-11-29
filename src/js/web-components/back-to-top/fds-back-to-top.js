@@ -46,7 +46,7 @@ class FDSBackToTop extends HTMLElement {
     #handleScrollComplete = () => {
         const landingElement = this.#findLandingElement();
         if (landingElement) {
-            landingElement.focus();
+            landingElement.setFocus();
         }
         else if (!warnedAboutMissingLandingElement) {
             warnedAboutMissingLandingElement = true;
