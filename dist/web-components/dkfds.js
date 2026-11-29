@@ -8447,7 +8447,8 @@ class FDSBackToTop extends HTMLElement {
   };
   #handleMarkerIntersection = entries => {
     entries.forEach(entry => {
-      this.#markerPassed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      const markerIsHidden = getComputedStyle(entry.target).display === 'none';
+      this.#markerPassed = !markerIsHidden && !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
       this.#updateState();
     });
   };
