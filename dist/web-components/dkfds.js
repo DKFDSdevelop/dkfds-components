@@ -3122,7 +3122,19 @@ class FDSDatePicker extends HTMLElement {
     }
     this.toggle();
     if (!this.querySelector('.ce-date-picker').classList.contains('d-none')) {
+      // Prevent fds-back-to-top from transitioning into its floating state while
+      // focus moves into the grid, as that transition in rare cases may cause issues
+      // in screen readers' virtual cursor.
+      const backToTop = document.querySelector('fds-back-to-top:defined');
+      backToTop?.preferDocked(true);
       this.querySelector('fds-date-picker-grid').focusFocusableDate();
+
+      // Restore the state change behavior after at least one full frame has been painted.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          backToTop?.preferDocked(false);
+        });
+      });
     }
   }
   #dateSelected() {
@@ -8413,6 +8425,7 @@ class FDSBackToTop extends HTMLElement {
 
   #initialized = false;
   #canBeShown = false;
+  #preferDocked = false;
   #markerPassed = false;
   #markerIntersectionObserver = null;
   #triggerResizeObserver = null;
@@ -8713,7 +8726,8 @@ class FDSBackToTop extends HTMLElement {
     if (!this.#canBeShown) {
       newState = 'hidden';
     } else if (shouldShow && !pastDockingPoint) {
-      newState = 'floating';
+      const alreadyFloating = this.getAttribute('data-state') === 'floating';
+      newState = this.#preferDocked && !alreadyFloating ? 'docked' : 'floating';
     } else {
       newState = 'docked';
     }
@@ -8741,6 +8755,22 @@ class FDSBackToTop extends HTMLElement {
     this.#connectMarkerIntersectionObserver();
     this.#connectTriggerResizeObserver();
     this.#initialized = true;
+  }
+
+  /**
+   * Suppresses the transition from `docked` to `floating`.
+   * 
+   * It has been observed that some screen readers in rare cases may move
+   * the virtual cursor to the fds-back-to-top trigger, when it switches from 
+   * `docked` to `floating`.
+   * 
+   * This function can be used to control this specific state change and either
+   * delay it or prevent it.
+   *
+   * @param {boolean} prefer - True to suppress the floating state, false to allow it again.
+   */
+  preferDocked(prefer) {
+    this.#preferDocked = !!prefer;
   }
 
   // #endregion

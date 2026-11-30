@@ -27,6 +27,7 @@ class FDSBackToTop extends HTMLElement {
 
     #initialized = false;
     #canBeShown = false;
+    #preferDocked = false;
     #markerPassed = false;
     #markerIntersectionObserver = null;
     #triggerResizeObserver = null;
@@ -375,7 +376,8 @@ class FDSBackToTop extends HTMLElement {
             newState = 'hidden';
         }
         else if (shouldShow && !pastDockingPoint) {
-            newState = 'floating';
+            const alreadyFloating = this.getAttribute('data-state') === 'floating';
+            newState = (this.#preferDocked && !alreadyFloating) ? 'docked' : 'floating';
         }
         else {
             newState = 'docked';
@@ -407,6 +409,22 @@ class FDSBackToTop extends HTMLElement {
         this.#connectMarkerIntersectionObserver();
         this.#connectTriggerResizeObserver();
         this.#initialized = true;
+    }
+
+    /**
+     * Suppresses the transition from `docked` to `floating`.
+     * 
+     * It has been observed that some screen readers in rare cases may move
+     * the virtual cursor to the fds-back-to-top trigger, when it switches from 
+     * `docked` to `floating`.
+     * 
+     * This function can be used to control this specific state change and either
+     * delay it or prevent it.
+     *
+     * @param {boolean} prefer - True to suppress the floating state, false to allow it again.
+     */
+    preferDocked(prefer) {
+        this.#preferDocked = !!prefer;
     }
 
     // #endregion
