@@ -26,6 +26,7 @@ class FDSBackToTop extends HTMLElement {
     // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
 
     #initialized = false;
+    #canBeShown = false;
     #markerPassed = false;
     #markerIntersectionObserver = null;
     #triggerResizeObserver = null;
@@ -72,6 +73,7 @@ class FDSBackToTop extends HTMLElement {
     };
 
     #handleTriggerResize = () => {
+        this.#canBeShown = this.#computeCanBeShown();
         this.#measureDockingReferenceTop();
         this.#updateState();
     };
@@ -82,12 +84,14 @@ class FDSBackToTop extends HTMLElement {
 
     #handleResize = () => {
         this.#scrollThreshold = this.#computeScrollThreshold();
+        this.#canBeShown = this.#computeCanBeShown();
         this.#measureDockingReferenceTop();
         this.#updateState();
     };
 
     #handleLoad = () => {
         // When the page has fully loaded, re-measure to get the correct value of #dockingReferenceTop.
+        this.#canBeShown = this.#computeCanBeShown();
         this.#measureDockingReferenceTop();
         this.#updateState();
     };
@@ -239,9 +243,41 @@ class FDSBackToTop extends HTMLElement {
         this.#scrollFromY = null;
     }
 
+    #computeViewportHeight() {
+        return Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
+    }
+
     #computeScrollThreshold() {
-        const heightOfViewport = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
-        return heightOfViewport * 2;
+        return this.#computeViewportHeight() * 2;
+    }
+
+    /**
+     * Determines whether the trigger can ever be shown on the current page.
+     * 
+     * A shown trigger is either `docked` or `floating`. A docked trigger may appear hidden
+     * while the user is at the top of a page but it is important to keep its state as
+     * `docked` instead of `hidden` to ensure it is always possible to tab to the trigger.
+     * 
+     * If either of these two scenarios are fullfilled, the trigger can be shown:
+     * - The trigger's resting position is more than two viewport heights down.
+     * - The trigger's resting position is more than one viewport height from the marker.
+     * 
+     * @returns {boolean} True if the trigger can be shown on the page.
+     */
+    #computeCanBeShown() {
+        const absoluteTriggerTop = this.getBoundingClientRect().top + window.scrollY;
+
+        // The trigger's resting position is more than two viewport heights down.
+        if (absoluteTriggerTop > this.#scrollThreshold) return true;
+
+        // The trigger's resting position is more than one viewport height from the marker.
+        const marker = this.#findFirstMarker();
+        if (marker) {
+            const absoluteMarkerTop = marker.getBoundingClientRect().top + window.scrollY;
+            if (absoluteTriggerTop - absoluteMarkerTop > this.#computeViewportHeight()) return true;
+        }
+
+        return false;
     }
 
     #isThresholdPassed() {
@@ -330,27 +366,22 @@ class FDSBackToTop extends HTMLElement {
     }
 
     #updateState() {
-        const previousState = this.getAttribute('data-state');
-        const wasHidden = previousState === null || previousState === 'hidden';
-
         const pastDockingPoint = this.#isPastDockingPoint();
         const thresholdPassed = this.#isThresholdPassed();
         const shouldShow = this.#markerPassed || thresholdPassed;
 
         let newState;
-        if (!shouldShow) {
+        if (!this.#canBeShown) {
             newState = 'hidden';
         }
-        else if (pastDockingPoint) {
-            // Avoid having the button suddenly appear in the docked location.
-            // Mostly relevant on short pages using an fds-back-to-top-marker.
-            newState = (wasHidden && !thresholdPassed) ? 'hidden' : 'docked';
-        }
-        else {
+        else if (shouldShow && !pastDockingPoint) {
             newState = 'floating';
         }
+        else {
+            newState = 'docked';
+        }
 
-        if (newState !== previousState) {
+        if (newState !== this.getAttribute('data-state')) {
             this.setAttribute('data-state', newState);
         }
     }
@@ -370,6 +401,7 @@ class FDSBackToTop extends HTMLElement {
         this.#setupHTML();
         this.#addEventListeners();
         this.#scrollThreshold = this.#computeScrollThreshold();
+        this.#canBeShown = this.#computeCanBeShown();
         this.#measureDockingReferenceTop();
         this.#updateState();
         this.#connectMarkerIntersectionObserver();
@@ -394,6 +426,7 @@ class FDSBackToTop extends HTMLElement {
         this.#removeEventListeners();
         this.#disconnectMarkerIntersectionObserver();
         this.#disconnectTriggerResizeObserver();
+        this.#canBeShown = false;
         this.#markerPassed = false;
         this.#dockingReferenceTop = null;
         this.#initialized = false;
