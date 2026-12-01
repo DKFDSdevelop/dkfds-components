@@ -43,6 +43,11 @@ class FDSDropdownMenu extends HTMLElement {
 
     #handleKeydown = (event) => {
         if (event.key === 'Escape') {
+            if (this.getAttribute('expanded') === 'false') return;
+
+            // Prevent Escape from exiting browser Full Screen mode or closing an ancestor modal
+            event.preventDefault(); 
+
             this.close();
             this.querySelector(':scope > .dropdown-button')?.focus();
         }
