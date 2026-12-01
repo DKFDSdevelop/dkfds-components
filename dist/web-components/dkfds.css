@@ -26,6 +26,8 @@
   --tabs-tablist-width:100%;
   --tooltip-arrow-height:8px;
   --tooltip-arrow-distance-to-target:4px;
+  --fds-back-to-top-floating-offset-bottom:24px;
+  --fds-back-to-top-docked-margin-top:16px;
 }
 
 @font-face{
@@ -13734,4 +13736,89 @@ fds-alert [slot=content] a.icon-link:not(.function-link):visited .icon-svg{
 }
 fds-alert [slot=content] a.icon-link:not(.function-link):hover .icon-svg{
   fill:var(--color-black);
+}
+
+fds-back-to-top-marker{
+  display:block;
+  height:0;
+  padding:0;
+  margin:0;
+  border:0;
+  pointer-events:none;
+}
+
+fds-back-to-top-landing{
+  display:block;
+}
+
+fds-back-to-top[data-state=hidden] > a,
+fds-back-to-top[data-state=hidden] > button{
+  display:none;
+}
+
+fds-back-to-top[data-state=docked] > a,
+fds-back-to-top[data-state=docked] > button{
+  margin-top:var(--fds-back-to-top-docked-margin-top);
+}
+
+fds-back-to-top > a,
+fds-back-to-top > [type=button]{
+  display:inline-block;
+  box-shadow:0 4px 12px 0 rgba(0, 0, 0, 0.2);
+  width:auto;
+  font-weight:600;
+  font-size:1.6rem;
+  min-height:40px;
+  padding:6px 14px;
+  border-radius:8px;
+  border-width:2px;
+  border-style:solid;
+  background-color:white;
+  border-color:#707070;
+  color:#1a1a1a;
+}
+fds-back-to-top > a .icon-svg,
+fds-back-to-top > [type=button] .icon-svg{
+  margin-right:8px;
+  vertical-align:bottom;
+}
+fds-back-to-top > a:hover,
+fds-back-to-top > [type=button]:hover{
+  background-color:#F5F5F5;
+  border-color:#454545;
+  color:#1a1a1a;
+  text-decoration:underline;
+}
+fds-back-to-top > a:active,
+fds-back-to-top > [type=button]:active{
+  background-color:#DCDCDC;
+  border-color:#454545;
+  color:#1a1a1a;
+}
+fds-back-to-top > a:visited,
+fds-back-to-top > [type=button]:visited{
+  color:#1a1a1a;
+}
+@media (max-width: 767px){
+  fds-back-to-top > a .icon-svg,
+  fds-back-to-top > [type=button] .icon-svg{
+    margin-right:0;
+  }
+}
+
+fds-back-to-top[data-state=floating] > a,
+fds-back-to-top[data-state=floating] > [type=button]{
+  position:fixed;
+  inset:auto 24px var(--fds-back-to-top-floating-offset-bottom) auto;
+  z-index:9;
+}
+
+footer fds-back-to-top{
+  position:absolute;
+  right:24px;
+  z-index:auto;
+}
+
+footer:has(fds-back-to-top){
+  position:relative;
 }
