@@ -1,99 +1,153 @@
 import * as CE from '../custom-element-utils';
-
-const styles = `
-    :host {
-        display: block;
-    }
-`;
+import { generateAndVerifyUniqueId } from '../../utils/generate-unique-id';
+import { styles } from './fds-toast-styling';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(styles);
+
+const DEFAULT_VARIANT = 'info';
+const DEFAULT_CLOSE_LABEL = 'Luk';
+
+const ICONS = {
+    info: 'M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
+    success: 'm424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
+    warning: 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Zm40-100Z',
+    error: 'M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm-40-160h80v-240h-80v240Zm40 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
+};
+
+const ICON_LABELS = {
+    info: 'Information',
+    success: 'Succes',
+    warning: 'Advarsel',
+    error: 'Fejl',
+};
 
 class FDSToast extends HTMLElement {
 
     // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
-    static observedAttributes = ['attr'];
+    static observedAttributes = ['variant', 'close-label'];
 
     // #endregion
 
     // #region - GETTERS AND SETTERS ------------------------------------------------------------------------
 
-    get attr() { return this.getAttribute('attr'); }
-    set attr(value) { value == null ? this.removeAttribute('attr') : this.setAttribute('attr', value); }
+    get variant() { return this.getAttribute('variant') || DEFAULT_VARIANT; }
+    set variant(value) { this.setAttribute('variant', value); }
+
+    get closeLabel() { return this.getAttribute('close-label') || DEFAULT_CLOSE_LABEL; }
+    set closeLabel(value) { value == null ? this.removeAttribute('close-label') : this.setAttribute('close-label', value); }
 
     // #endregion
 
     // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
 
     #initialized = false;
-    #mutationObserver = null;
-
-    // #endregion
-
-    // #region - PRIVATE EVENT HANDLERS ---------------------------------------------------------------------
-
-    #handleClick = (event) => {
-        console.log('Click event:', event);
-    };
-
-    #handleKeyDown = (event) => {
-        console.log('KeyDown event:', event);
-    };
-
-    #handleMutations = (records) => {
-        for (const { attributeName, target, addedNodes, removedNodes } of records) {
-            console.log('attributeName', attributeName);
-            console.log('target', target);
-            console.log('addedNodes', addedNodes);
-            console.log('removedNodes', removedNodes);
-        }
-    };
 
     // #endregion
 
     // #region - PRIVATE METHODS ----------------------------------------------------------------------------
 
     #setupHTML() {
-        // --- Slot ---
-        if (!this.shadowRoot.querySelector('slot[name="element-slot"]')) {
-            const slot = document.createElement('slot');
-            slot.name = 'element-slot';
-            this.shadowRoot.appendChild(slot);
+        // --- Wrapper ---
+        let toast = this.shadowRoot.querySelector('.toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.classList.add('toast');
+            this.shadowRoot.appendChild(toast);
         }
 
-        // --- Button ---
-        let button = this.shadowRoot.querySelector('button');
-        if (!button) {
-            button = document.createElement('button');
-            this.shadowRoot.appendChild(button);
+        // --- Icon slot ---
+        if (!toast.querySelector(':scope > slot[name="icon"]')) {
+            const iconSlot = document.createElement('slot');
+            iconSlot.name = 'icon';
+            toast.appendChild(iconSlot);
         }
-        button.textContent = 'Click me';
-    }
 
-    #addEventListeners() {
-        const button = this.shadowRoot.querySelector('button');
-        button.addEventListener('click', this.#handleClick);
-        button.addEventListener('keydown', this.#handleKeyDown);
-    }
-
-    #removeEventListeners() {
-        const button = this.shadowRoot.querySelector('button');
-        button?.removeEventListener('click', this.#handleClick);
-        button?.removeEventListener('keydown', this.#handleKeyDown);
-    }
-
-    #connectMutationObserver(config = CE.mutationObserverConfig) {
-        if (this.#mutationObserver) return;
-        this.#mutationObserver = new MutationObserver(this.#handleMutations);
-        this.#mutationObserver.observe(this, config);
-    }
-
-    #disconnectMutationObserver() {
-        if (this.#mutationObserver) {
-            this.#mutationObserver.disconnect();
-            this.#mutationObserver = null;
+        // --- Message wrapper ---
+        let toastMessage = toast.querySelector(':scope > .toast-message');
+        if (!toastMessage) {
+            toastMessage = document.createElement('div');
+            toastMessage.classList.add('toast-message');
+            toast.appendChild(toastMessage);
         }
+
+        // --- Heading slot ---
+        if (!toastMessage.querySelector(':scope > slot[name="heading"]')) {
+            const headingSlot = document.createElement('slot');
+            headingSlot.name = 'heading';
+            toastMessage.appendChild(headingSlot);
+        }
+
+        // --- Content slot ---
+        if (!toastMessage.querySelector(':scope > slot[name="content"]')) {
+            const contentSlot = document.createElement('slot');
+            contentSlot.name = 'content';
+            toastMessage.appendChild(contentSlot);
+        }
+
+        // --- Close button ---
+        let closeButton = toastMessage.querySelector(':scope > .toast-close');
+        if (!closeButton) {
+            closeButton = document.createElement('button');
+            closeButton.type = 'button';
+            closeButton.classList.add('toast-close');
+
+            const label = document.createElement('span');
+            closeButton.appendChild(label);
+
+            toastMessage.appendChild(closeButton);
+        }
+
+        this.#applyVariant();
+        this.#applyIcon();
+        this.#applyCloseLabel();
+        this.#applyHeadingId();
+    }
+
+    #applyVariant() {
+        const toast = this.shadowRoot.querySelector('.toast');
+        toast.className = 'toast';
+        toast.classList.add(`toast-${this.variant}`);
+    }
+
+    #applyIcon() {
+        const iconSlot = this.shadowRoot.querySelector('slot[name="icon"]');
+        if (iconSlot.assignedNodes().length > 0) return;
+
+        iconSlot.innerHTML = '';
+
+        const pathD = ICONS[this.variant] || ICONS[DEFAULT_VARIANT];
+        const icon = CE.createSvgIcon(pathD);
+        icon.classList.add('toast-icon');
+        icon.removeAttribute('aria-hidden');
+        icon.setAttribute('role', 'img');
+        icon.setAttribute('aria-label', ICON_LABELS[this.variant] || ICON_LABELS[DEFAULT_VARIANT]);
+
+        iconSlot.appendChild(icon);
+    }
+
+    #applyCloseLabel() {
+        const label = this.shadowRoot.querySelector('.toast-close > span');
+        if (!label) return;
+
+        label.textContent = this.closeLabel;
+    }
+
+    #applyHeadingId() {
+        const closeButton = this.shadowRoot.querySelector('.toast-close');
+        const heading = this.querySelector(':scope > [slot="heading"]');
+
+        if (!heading) {
+            closeButton.removeAttribute('aria-describedby');
+            return;
+        }
+
+        if (!heading.id) {
+            heading.id = generateAndVerifyUniqueId('toast-heading-');
+        }
+
+        closeButton.setAttribute('aria-describedby', heading.id);
     }
 
     // #endregion
@@ -114,8 +168,6 @@ class FDSToast extends HTMLElement {
         if (this.#initialized) return;
 
         this.#setupHTML();
-        this.#addEventListeners();
-        this.#connectMutationObserver();
         this.#initialized = true;
     }
 
@@ -132,8 +184,6 @@ class FDSToast extends HTMLElement {
     // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
 
     disconnectedCallback() {
-        this.#removeEventListeners();
-        this.#disconnectMutationObserver();
         this.#initialized = false;
     }
 
@@ -146,9 +196,6 @@ class FDSToast extends HTMLElement {
         if (oldValue === newValue) return;
 
         switch (attribute) {
-            case 'attr':
-                console.log('attr changed to', newValue);
-                break;
         }
     }
 
