@@ -115,6 +115,7 @@ export const styles = `
         margin: 0;
         cursor: pointer;
         line-height: 2rem;
+        height: 24px;
     }
 
     .toast-close .icon-svg {
@@ -122,8 +123,14 @@ export const styles = `
         height: 24px;
     }
 
+    .toast-close:focus {
+        outline: 3px solid var(--color-gray-600);
+        outline-offset: 1px;
+    }
+
     slot[name="heading"]::slotted(*),
     slot[name="content"]::slotted(*) {
+        display: block !important;
         margin-right: 24px;
     }
 

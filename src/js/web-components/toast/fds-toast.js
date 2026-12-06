@@ -207,7 +207,7 @@ class FDSToast extends HTMLElement {
     }
 
     show() {
-        this.setAttribute('data-visibility', 'hidden');
+        this.setAttribute('data-visibility', 'showing');
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 this.setAttribute('data-visibility', 'visible');
