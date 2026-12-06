@@ -13,6 +13,7 @@ const ICONS = {
     success: 'm424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
     warning: 'm40-120 440-760 440 760H40Zm138-80h604L480-720 178-200Zm302-40q17 0 28.5-11.5T520-280q0-17-11.5-28.5T480-320q-17 0-28.5 11.5T440-280q0 17 11.5 28.5T480-240Zm-40-120h80v-200h-80v200Zm40-100Z',
     error: 'M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm-40-160h80v-240h-80v240Zm40 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z',
+    close: 'm256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z'
 };
 
 const ICON_LABELS = {
@@ -57,11 +58,19 @@ class FDSToast extends HTMLElement {
             this.shadowRoot.appendChild(toast);
         }
 
+        // --- Icon wrapper ---
+        let toastIconWrapper = toast.querySelector(':scope > .toast-icon-wrapper');
+        if (!toastIconWrapper) {
+            toastIconWrapper = document.createElement('div');
+            toastIconWrapper.classList.add('toast-icon-wrapper');
+            toast.insertBefore(toastIconWrapper, toast.firstChild);
+        }
+
         // --- Icon slot ---
-        if (!toast.querySelector(':scope > slot[name="icon"]')) {
+        if (!toastIconWrapper.querySelector(':scope > slot[name="icon"]')) {
             const iconSlot = document.createElement('slot');
             iconSlot.name = 'icon';
-            toast.appendChild(iconSlot);
+            toastIconWrapper.appendChild(iconSlot);
         }
 
         // --- Message wrapper ---
@@ -93,7 +102,11 @@ class FDSToast extends HTMLElement {
             closeButton.type = 'button';
             closeButton.classList.add('toast-close');
 
+            const icon = CE.createSvgIcon(ICONS['close']);
+            closeButton.appendChild(icon);
+
             const label = document.createElement('span');
+            label.classList.add('sr-only');
             closeButton.appendChild(label);
 
             toastMessage.appendChild(closeButton);
@@ -103,6 +116,11 @@ class FDSToast extends HTMLElement {
         this.#applyIcon();
         this.#applyCloseLabel();
         this.#applyHeadingId();
+
+        // --- Visibility state ---
+        if (!this.hasAttribute('data-visibility')) {
+            this.setAttribute('data-visibility', 'hidden');
+        }
     }
 
     #applyVariant() {
@@ -169,6 +187,19 @@ class FDSToast extends HTMLElement {
 
         this.#setupHTML();
         this.#initialized = true;
+    }
+
+    show() {
+        this.setAttribute('data-visibility', 'hidden');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                this.setAttribute('data-visibility', 'visible');
+            });
+        });
+    }
+
+    hide() {
+        this.setAttribute('data-visibility', 'hidden');
     }
 
     // #endregion
