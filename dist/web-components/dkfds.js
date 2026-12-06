@@ -10936,6 +10936,14 @@ class FDSToast extends HTMLElement {
 
   // #endregion
 
+  // #region - PRIVATE EVENT HANDLERS ---------------------------------------------------------------------
+
+  #handleCloseClick = () => {
+    this.hide();
+  };
+
+  // #endregion
+
   // #region - PRIVATE METHODS ----------------------------------------------------------------------------
 
   #setupHTML() {
@@ -11041,6 +11049,12 @@ class FDSToast extends HTMLElement {
     }
     closeButton.setAttribute('aria-describedby', heading.id);
   }
+  #addEventListeners() {
+    this.shadowRoot.querySelector('.toast-close').addEventListener('click', this.#handleCloseClick);
+  }
+  #removeEventListeners() {
+    this.shadowRoot.querySelector('.toast-close')?.removeEventListener('click', this.#handleCloseClick);
+  }
 
   // #endregion
 
@@ -11061,6 +11075,7 @@ class FDSToast extends HTMLElement {
   init() {
     if (this.#initialized) return;
     this.#setupHTML();
+    this.#addEventListeners();
     this.#initialized = true;
   }
   show() {
@@ -11088,6 +11103,7 @@ class FDSToast extends HTMLElement {
   // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
 
   disconnectedCallback() {
+    this.#removeEventListeners();
     this.#initialized = false;
   }
 
@@ -11098,7 +11114,15 @@ class FDSToast extends HTMLElement {
   attributeChangedCallback(attribute, oldValue, newValue) {
     if (!this.#initialized) return;
     if (oldValue === newValue) return;
-    switch (attribute) {}
+    switch (attribute) {
+      case 'variant':
+        this.#applyVariant();
+        this.#applyIcon();
+        break;
+      case 'close-label':
+        this.#applyCloseLabel();
+        break;
+    }
   }
 
   // #endregion
