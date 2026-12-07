@@ -131,11 +131,15 @@ export const styles = `
     slot[name="heading"]::slotted(*),
     slot[name="content"]::slotted(*) {
         display: block !important;
-        margin-right: 24px;
+        margin-right: 32px;
     }
 
     slot[name="heading"]::slotted(*) {
-        font-weight: 600;
+        font-size: 1.6rem !important;
+        line-height: 2.4rem !important;
+        font-weight: 700 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
     }
 
     slot[name="content"]::slotted(*) {

@@ -39,6 +39,9 @@ class FDSToast extends HTMLElement {
     get closeLabel() { return this.getAttribute('close-label') || DEFAULT_CLOSE_LABEL; }
     set closeLabel(value) { value == null ? this.removeAttribute('close-label') : this.setAttribute('close-label', value); }
 
+    get defaultVisibility() { return this.getAttribute('default-visibility'); }
+    set defaultVisibility(value) { value == null ? this.removeAttribute('default-visibility') : this.setAttribute('default-visibility', value); }
+
     // #endregion
 
     // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
@@ -127,7 +130,7 @@ class FDSToast extends HTMLElement {
 
         // --- Visibility state ---
         if (!this.hasAttribute('data-visibility')) {
-            this.setAttribute('data-visibility', 'hidden');
+            this.setAttribute('data-visibility', this.defaultVisibility === 'visible' ? 'visible' : 'hidden');
         }
     }
 
@@ -184,6 +187,14 @@ class FDSToast extends HTMLElement {
         this.shadowRoot.querySelector('.toast-close')?.removeEventListener('click', this.#handleCloseClick);
     }
 
+    #init() {
+        if (this.#initialized) return;
+
+        this.#setupHTML();
+        this.#addEventListeners();
+        this.#initialized = true;
+    }
+
     // #endregion
 
     // #region - CONSTRUCTOR (do not access or add attributes in the constructor) ---------------------------
@@ -197,14 +208,6 @@ class FDSToast extends HTMLElement {
     // #endregion
 
     // #region - PUBLIC METHODS -----------------------------------------------------------------------------
-
-    init() {
-        if (this.#initialized) return;
-
-        this.#setupHTML();
-        this.#addEventListeners();
-        this.#initialized = true;
-    }
 
     show() {
         this.setAttribute('data-visibility', 'showing');
@@ -224,7 +227,7 @@ class FDSToast extends HTMLElement {
     // #region - ADDED TO DOCUMENT --------------------------------------------------------------------------
 
     connectedCallback() {
-        this.init();
+        this.#init();
     }
 
     // #endregion

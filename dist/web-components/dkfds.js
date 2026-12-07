@@ -10880,11 +10880,15 @@ const fds_toast_styling_styles = `
     slot[name="heading"]::slotted(*),
     slot[name="content"]::slotted(*) {
         display: block !important;
-        margin-right: 24px;
+        margin-right: 32px;
     }
 
     slot[name="heading"]::slotted(*) {
-        font-weight: 600;
+        font-size: 1.6rem !important;
+        line-height: 2.4rem !important;
+        font-weight: 700 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
     }
 
     slot[name="content"]::slotted(*) {
@@ -10933,6 +10937,12 @@ class FDSToast extends HTMLElement {
   }
   set closeLabel(value) {
     value == null ? this.removeAttribute('close-label') : this.setAttribute('close-label', value);
+  }
+  get defaultVisibility() {
+    return this.getAttribute('default-visibility');
+  }
+  set defaultVisibility(value) {
+    value == null ? this.removeAttribute('default-visibility') : this.setAttribute('default-visibility', value);
   }
 
   // #endregion
@@ -11019,7 +11029,7 @@ class FDSToast extends HTMLElement {
 
     // --- Visibility state ---
     if (!this.hasAttribute('data-visibility')) {
-      this.setAttribute('data-visibility', 'hidden');
+      this.setAttribute('data-visibility', this.defaultVisibility === 'visible' ? 'visible' : 'hidden');
     }
   }
   #applyVariant() {
@@ -11062,6 +11072,12 @@ class FDSToast extends HTMLElement {
   #removeEventListeners() {
     this.shadowRoot.querySelector('.toast-close')?.removeEventListener('click', this.#handleCloseClick);
   }
+  #init() {
+    if (this.#initialized) return;
+    this.#setupHTML();
+    this.#addEventListeners();
+    this.#initialized = true;
+  }
 
   // #endregion
 
@@ -11079,12 +11095,6 @@ class FDSToast extends HTMLElement {
 
   // #region - PUBLIC METHODS -----------------------------------------------------------------------------
 
-  init() {
-    if (this.#initialized) return;
-    this.#setupHTML();
-    this.#addEventListeners();
-    this.#initialized = true;
-  }
   show() {
     this.setAttribute('data-visibility', 'showing');
     requestAnimationFrame(() => {
@@ -11102,7 +11112,7 @@ class FDSToast extends HTMLElement {
   // #region - ADDED TO DOCUMENT --------------------------------------------------------------------------
 
   connectedCallback() {
-    this.init();
+    this.#init();
   }
 
   // #endregion
