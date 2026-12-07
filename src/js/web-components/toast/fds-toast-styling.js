@@ -14,6 +14,10 @@ export const styles = `
         display: none;
     }
 
+    [hidden]:not([hidden=false]){
+        display:none !important;
+    }
+
     .sr-only {
         position: absolute;
         width: 1px;

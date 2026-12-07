@@ -56,6 +56,10 @@ class FDSToast extends HTMLElement {
         this.hide();
     };
 
+    #handleHeadingSlotChange = () => {
+        this.#applyCloseDescription();
+    };
+
     // #endregion
 
     // #region - PRIVATE METHODS ----------------------------------------------------------------------------
@@ -123,10 +127,19 @@ class FDSToast extends HTMLElement {
             toastMessage.appendChild(closeButton);
         }
 
+        // --- Close button description ---
+        let closeDescription = toastMessage.querySelector(':scope > .toast-close-description');
+        if (!closeDescription) {
+            closeDescription = document.createElement('span');
+            closeDescription.classList.add('toast-close-description');
+            closeDescription.hidden = true; // The description is only relevant in context of the close button. Hide the description from a screen reader in Browse Mode.
+            toastMessage.appendChild(closeDescription);
+        }
+
         this.#applyVariant();
         this.#applyIcon();
         this.#applyCloseLabel();
-        this.#applyHeadingId();
+        this.#applyCloseDescription();
 
         // --- Visibility state ---
         if (!this.hasAttribute('data-visibility')) {
@@ -163,28 +176,33 @@ class FDSToast extends HTMLElement {
         label.textContent = this.closeLabel;
     }
 
-    #applyHeadingId() {
+    #applyCloseDescription() {
         const closeButton = this.shadowRoot.querySelector('.toast-close');
+        const closeDescription = this.shadowRoot.querySelector('.toast-close-description');
         const heading = this.querySelector(':scope > [slot="heading"]');
 
         if (!heading) {
+            closeDescription.textContent = '';
             closeButton.removeAttribute('aria-describedby');
             return;
         }
 
-        if (!heading.id) {
-            heading.id = generateAndVerifyUniqueId('toast-heading-');
+        if (!closeDescription.id) {
+            closeDescription.id = generateAndVerifyUniqueId('toast-close-description-');
         }
 
-        closeButton.setAttribute('aria-describedby', heading.id);
+        closeDescription.textContent = heading.textContent;
+        closeButton.setAttribute('aria-describedby', closeDescription.id);
     }
 
     #addEventListeners() {
         this.shadowRoot.querySelector('.toast-close').addEventListener('click', this.#handleCloseClick);
+        this.shadowRoot.querySelector('slot[name="heading"]').addEventListener('slotchange', this.#handleHeadingSlotChange);
     }
 
     #removeEventListeners() {
         this.shadowRoot.querySelector('.toast-close')?.removeEventListener('click', this.#handleCloseClick);
+        this.shadowRoot.querySelector('slot[name="heading"]')?.removeEventListener('slotchange', this.#handleHeadingSlotChange);
     }
 
     #init() {
