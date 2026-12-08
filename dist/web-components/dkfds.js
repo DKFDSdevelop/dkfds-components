@@ -10923,6 +10923,11 @@ const fds_toast_ICON_LABELS = {
   warning: 'Advarsel',
   error: 'Fejl'
 };
+const fds_toast_mutationObserverConfig = {
+  childList: true,
+  subtree: true,
+  characterData: true
+};
 class FDSToast extends HTMLElement {
   // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
@@ -10956,6 +10961,7 @@ class FDSToast extends HTMLElement {
   // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
 
   #initialized = false;
+  #mutationObserver = null;
 
   // #endregion
 
@@ -10964,7 +10970,7 @@ class FDSToast extends HTMLElement {
   #handleCloseClick = () => {
     this.hide();
   };
-  #handleHeadingSlotChange = () => {
+  #handleMutations = () => {
     this.#applyCloseDescription();
   };
 
@@ -11089,16 +11095,26 @@ class FDSToast extends HTMLElement {
   }
   #addEventListeners() {
     this.shadowRoot.querySelector('.toast-close').addEventListener('click', this.#handleCloseClick);
-    this.shadowRoot.querySelector('slot[name="heading"]').addEventListener('slotchange', this.#handleHeadingSlotChange);
   }
   #removeEventListeners() {
     this.shadowRoot.querySelector('.toast-close')?.removeEventListener('click', this.#handleCloseClick);
-    this.shadowRoot.querySelector('slot[name="heading"]')?.removeEventListener('slotchange', this.#handleHeadingSlotChange);
+  }
+  #connectMutationObserver() {
+    if (this.#mutationObserver) return;
+    this.#mutationObserver = new MutationObserver(this.#handleMutations);
+    this.#mutationObserver.observe(this, fds_toast_mutationObserverConfig);
+  }
+  #disconnectMutationObserver() {
+    if (this.#mutationObserver) {
+      this.#mutationObserver.disconnect();
+      this.#mutationObserver = null;
+    }
   }
   #init() {
     if (this.#initialized) return;
     this.#setupHTML();
     this.#addEventListeners();
+    this.#connectMutationObserver();
     this.#initialized = true;
   }
 
@@ -11144,6 +11160,7 @@ class FDSToast extends HTMLElement {
 
   disconnectedCallback() {
     this.#removeEventListeners();
+    this.#disconnectMutationObserver();
     this.#initialized = false;
   }
 
