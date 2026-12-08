@@ -41,6 +41,7 @@ import registerMultiselectSelectAll from './web-components/multiselect/fds-multi
 import registerMultiselectOptions from './web-components/multiselect/fds-multiselect-options';
 import registerMultiselectOption from './web-components/multiselect/fds-multiselect-option';
 import registerMultiselectDialog from './web-components/multiselect/fds-multiselect-dialog';
+import registerToast from './web-components/toast/fds-toast';
 
 const registerCustomElements = () => {
     registerAccordion();
@@ -83,6 +84,7 @@ const registerCustomElements = () => {
     registerMultiselectOpener();
     registerMultiselectDialog();
     registerMultiselect();
+    registerToast();
 };
 
 if (document.readyState === 'loading') {
@@ -92,4 +94,4 @@ else {
     registerCustomElements();
 }
 
-export { registerCustomElements, registerAccordion, registerAccordionGroup, registerInput, registerHelpText, registerCharacterLimit, registerErrorMessage, registerCheckbox, registerCheckboxGroup, registerRadioButton, registerRadioButtonGroup, registerDateInput, registerSelect, registerDatePicker, registerDatePickerGrid, registerTextarea, registerErrorSummary, registerInputAffix, registerPortalInfo, registerSolutionInfo, registerDropdownMenu, registerMainMenu, registerTooltip, registerTooltipIcon, registerToggleSwitch, registerModalOpener, registerModalCloser, registerModal, registerTab, registerTabPanel, registerTabs, registerAlert, registerBackToTop, registerBackToTopMarker, registerBackToTopLanding, registerMultiselect, registerMultiselectSelectAll, registerMultiselectOpener, registerMultiselectDialog, registerMultiselectOptions, registerMultiselectOption };
+export { registerCustomElements, registerAccordion, registerAccordionGroup, registerInput, registerHelpText, registerCharacterLimit, registerErrorMessage, registerCheckbox, registerCheckboxGroup, registerRadioButton, registerRadioButtonGroup, registerDateInput, registerSelect, registerDatePicker, registerDatePickerGrid, registerTextarea, registerErrorSummary, registerInputAffix, registerPortalInfo, registerSolutionInfo, registerDropdownMenu, registerMainMenu, registerTooltip, registerTooltipIcon, registerToggleSwitch, registerModalOpener, registerModalCloser, registerModal, registerTab, registerTabPanel, registerTabs, registerAlert, registerBackToTop, registerBackToTopMarker, registerBackToTopLanding, registerMultiselect, registerMultiselectSelectAll, registerMultiselectOpener, registerMultiselectDialog, registerMultiselectOptions, registerMultiselectOption, registerToast };
