@@ -35,7 +35,7 @@ export const styles = `
         display: flex;
         width: 100%;
         max-width: 100%;
-        background-color: #FFFFFF;
+        background-color: var(--toast-background-color);
         border-radius: 8px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
         opacity: 0;
@@ -59,41 +59,43 @@ export const styles = `
         flex-shrink: 0;
         padding: 0 14px;
         border-radius: 8px 0 0 8px;
+        background-color: var(--toast-icon-background-color);
     }
 
     .toast-info {
-        background-color: var(--toast-info-background-color);
+        background-color: var(--color-info-light);
     }
 
     .toast-success {
-        background-color: var(--toast-success-background-color);
+        background-color: var(--color-success-light);
     }
 
     .toast-warning {
-        background-color: var(--toast-warning-background-color);
+        background-color: var(--color-warning-light);
     }
 
     .toast-error {
-        background-color: var(--toast-error-background-color);
+        background-color: var(--color-error-light);
     }
 
     .toast-info .toast-icon-wrapper {
-        background-color: var(--toast-info-icon-background-color);
+        background-color: var(--color-info);
     }
 
     .toast-success .toast-icon-wrapper {
-        background-color: var(--toast-success-icon-background-color);
+        background-color: var(--color-success);
     }
 
     .toast-warning .toast-icon-wrapper {
-        background-color: var(--toast-warning-icon-background-color);
+        background-color: var(--color-warning);
     }
 
     .toast-error .toast-icon-wrapper {
-        background-color: var(--toast-error-icon-background-color);
+        background-color: var(--color-error);
     }
 
-    .toast-icon {
+    .toast-icon,
+    slot[name="icon"]::slotted(svg) {
         width: 28px;
         height: 28px;
         fill: #FFFFFF;
