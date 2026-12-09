@@ -31,6 +31,7 @@ import registerModal from './web-components/modal/fds-modal';
 import registerTab from './web-components/tabs/fds-tab';
 import registerTabPanel from './web-components/tabs/fds-tab-panel';
 import registerTabs from './web-components/tabs/fds-tabs';
+import registerTable from './web-components/table/fds-table';
 import registerAlert from './web-components/alert/fds-alert';
 import registerBackToTop from './web-components/back-to-top/fds-back-to-top';
 import registerBackToTopMarker from './web-components/back-to-top/fds-back-to-top-marker';
@@ -74,6 +75,7 @@ const registerCustomElements = () => {
     registerTab();
     registerTabPanel();
     registerTabs();
+    registerTable();
     registerAlert();
     registerBackToTop();
     registerBackToTopMarker();
@@ -94,4 +96,4 @@ else {
     registerCustomElements();
 }
 
-export { registerCustomElements, registerAccordion, registerAccordionGroup, registerInput, registerHelpText, registerCharacterLimit, registerErrorMessage, registerCheckbox, registerCheckboxGroup, registerRadioButton, registerRadioButtonGroup, registerDateInput, registerSelect, registerDatePicker, registerDatePickerGrid, registerTextarea, registerErrorSummary, registerInputAffix, registerPortalInfo, registerSolutionInfo, registerDropdownMenu, registerMainMenu, registerTooltip, registerTooltipIcon, registerToggleSwitch, registerModalOpener, registerModalCloser, registerModal, registerTab, registerTabPanel, registerTabs, registerAlert, registerBackToTop, registerBackToTopMarker, registerBackToTopLanding, registerMultiselect, registerMultiselectSelectAll, registerMultiselectOpener, registerMultiselectDialog, registerMultiselectOptions, registerMultiselectOption, registerToast };
+export { registerCustomElements, registerAccordion, registerAccordionGroup, registerInput, registerHelpText, registerCharacterLimit, registerErrorMessage, registerCheckbox, registerCheckboxGroup, registerRadioButton, registerRadioButtonGroup, registerDateInput, registerSelect, registerDatePicker, registerDatePickerGrid, registerTextarea, registerErrorSummary, registerInputAffix, registerPortalInfo, registerSolutionInfo, registerDropdownMenu, registerMainMenu, registerTooltip, registerTooltipIcon, registerToggleSwitch, registerModalOpener, registerModalCloser, registerModal, registerTab, registerTabPanel, registerTabs, registerTable, registerAlert, registerBackToTop, registerBackToTopMarker, registerBackToTopLanding, registerMultiselect, registerMultiselectSelectAll, registerMultiselectOpener, registerMultiselectDialog, registerMultiselectOptions, registerMultiselectOption, registerToast };

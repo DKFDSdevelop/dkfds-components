@@ -76,6 +76,7 @@ __webpack_require__.d(__webpack_exports__, {
   registerSolutionInfo: () => (/* reexport */ fds_solution_info),
   registerTab: () => (/* reexport */ fds_tab),
   registerTabPanel: () => (/* reexport */ fds_tab_panel),
+  registerTable: () => (/* reexport */ fds_table),
   registerTabs: () => (/* reexport */ fds_tabs),
   registerTextarea: () => (/* reexport */ fds_textarea),
   registerToast: () => (/* reexport */ fds_toast),
@@ -8030,6 +8031,82 @@ function registerTabs() {
   }
 }
 /* harmony default export */ const fds_tabs = (registerTabs);
+;// ./src/js/web-components/table/fds-table.js
+class FDSTable extends HTMLElement {
+  // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
+
+  static observedAttributes = ['responsive'];
+
+  // #endregion
+
+  // #region - GETTERS AND SETTERS ------------------------------------------------------------------------
+
+  get responsive() {
+    if (!this.hasAttribute('responsive')) return null;
+    const value = this.getAttribute('responsive');
+    return value === 'sm' || value === 'md' || value === 'lg' ? value : '';
+  }
+  set responsive(value) {
+    value == null ? this.removeAttribute('responsive') : this.setAttribute('responsive', value);
+  }
+
+  // #endregion
+
+  // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
+
+  #initialized = false;
+
+  // #endregion
+
+  // #region - PRIVATE METHODS ----------------------------------------------------------------------------
+
+  // Only looks for a direct child <table>.
+  #getTable() {
+    return this.querySelector(':scope > table');
+  }
+  #setupHTML() {
+    // TO DO
+  }
+
+  // #endregion
+
+  // #region - ADDED TO DOCUMENT --------------------------------------------------------------------------
+
+  connectedCallback() {
+    this.#setupHTML();
+    this.#initialized = true;
+  }
+
+  // #endregion
+
+  // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
+
+  disconnectedCallback() {
+    this.#initialized = false;
+  }
+
+  // #endregion
+
+  // #region - ATTRIBUTE(S) CHANGED -----------------------------------------------------------------------
+
+  attributeChangedCallback(attribute, oldValue, newValue) {
+    if (!this.#initialized) return;
+    if (oldValue === newValue) return;
+    switch (attribute) {
+      case 'responsive':
+        this.#setupHTML();
+        break;
+    }
+  }
+
+  // #endregion
+}
+function registerTable() {
+  if (!customElements.get('fds-table')) {
+    customElements.define('fds-table', FDSTable);
+  }
+}
+/* harmony default export */ const fds_table = (registerTable);
 ;// ./src/js/web-components/alert/fds-alert-styling.js
 const fds_alert_styling_styles = `
     *,
@@ -11235,6 +11312,7 @@ function registerToast() {
 
 
 
+
 const registerCustomElements = () => {
   fds_accordion();
   fds_accordion_group();
@@ -11266,6 +11344,7 @@ const registerCustomElements = () => {
   fds_tab();
   fds_tab_panel();
   fds_tabs();
+  fds_table();
   fds_alert();
   fds_back_to_top();
   fds_back_to_top_marker();
