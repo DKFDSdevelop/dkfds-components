@@ -32,7 +32,50 @@ class FDSTable extends HTMLElement {
     }
 
     #setupHTML() {
-        // TO DO
+
+        // If the table should be responsive, add a data-title attribute on cells, which is used by
+        // the styling to show a heading in the responsive version of the table.
+
+        if (this.responsive === null) return;
+
+        // The data-title attribute should only be added when the table has header elements
+
+        const table = this.#getTable();
+        if (!table) return;
+
+        const thead = table.querySelector(':scope > thead');
+        if (!thead) return;
+
+        let headerCells = thead.querySelectorAll('th');
+        if (headerCells.length === 0) {
+            headerCells = thead.querySelectorAll('td');
+        }
+        if (headerCells.length === 0) return;
+
+        // Only consider rows whose cells line up one-to-one with the header cells.
+        const bodyRows = table.querySelectorAll(':scope > tbody > tr');
+
+        bodyRows.forEach(rowEl => {
+            const cellEls = rowEl.children;
+            if (cellEls.length !== headerCells.length) return; // Cell count doesn't match the header so the row is ignored.
+
+            headerCells.forEach((headerCellEl, i) => {
+                // Only real <th> headers count as a label. <td> fallback headers and screen-reader-only
+                // headers (sr-header) are not shown visually, so they're not used for the data-title either.
+                if (headerCellEl.tagName !== 'TH' || headerCellEl.classList.contains('sr-header')) return;
+
+                // Never overwrite a data-title already set.
+                if (cellEls[i].hasAttribute('data-title')) return;
+
+                // Sortable columns wrap their label in a button with a sort icon. If there is a sort button, 
+                // use the button's own text (not the icon) as the title.
+                const sortButton = headerCellEl.querySelector('.button.button-unstyled');
+                const title = sortButton ? sortButton.firstChild.textContent : headerCellEl.textContent;
+
+                // Add the data-title attribute to the cell so the styling can use it.
+                cellEls[i].setAttribute('data-title', title);
+            });
+        });
     }
 
     // #endregion
