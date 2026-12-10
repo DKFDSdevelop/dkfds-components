@@ -1,8 +1,10 @@
+import { tableMutationObserverConfig } from '../custom-element-utils';
+
 class FDSTable extends HTMLElement {
 
     // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
-    static observedAttributes = ['responsive'];
+    static observedAttributes = ['responsive', 'observe-mutations'];
 
     // #endregion
 
@@ -16,11 +18,23 @@ class FDSTable extends HTMLElement {
     }
     set responsive(value) { value == null ? this.removeAttribute('responsive') : this.setAttribute('responsive', value); }
 
+    get observeMutations() { return this.hasAttribute('observe-mutations') && this.getAttribute('observe-mutations') !== 'false'; }
+    set observeMutations(value) { value == null ? this.removeAttribute('observe-mutations') : this.setAttribute('observe-mutations', value); }
+
     // #endregion
 
     // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
 
     #initialized = false;
+    #mutationObserver = null;
+
+    // #endregion
+
+    // #region - PRIVATE EVENT HANDLERS ---------------------------------------------------------------------
+
+    #handleMutations = () => {
+        this.#setupHTML();
+    };
 
     // #endregion
 
@@ -78,12 +92,37 @@ class FDSTable extends HTMLElement {
         });
     }
 
+    #connectMutationObserver() {
+        if (this.#mutationObserver) return;
+        this.#mutationObserver = new MutationObserver(this.#handleMutations);
+        this.#mutationObserver.observe(this, tableMutationObserverConfig);
+    }
+
+    #disconnectMutationObserver() {
+        if (this.#mutationObserver) {
+            this.#mutationObserver.disconnect();
+            this.#mutationObserver = null;
+        }
+    }
+
+    // #endregion
+
+    // #region - PUBLIC METHODS -------------------------------------------------------------------------
+
+    /**
+     * Update table manually. Useful for tables where `observe-mutations` is not enabled.
+     */
+    update() {
+        this.#setupHTML();
+    }
+
     // #endregion
 
     // #region - ADDED TO DOCUMENT --------------------------------------------------------------------------
 
     connectedCallback() {
         this.#setupHTML();
+        if (this.observeMutations) this.#connectMutationObserver();
         this.#initialized = true;
     }
 
@@ -92,6 +131,7 @@ class FDSTable extends HTMLElement {
     // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
 
     disconnectedCallback() {
+        this.#disconnectMutationObserver();
         this.#initialized = false;
     }
 
@@ -106,6 +146,9 @@ class FDSTable extends HTMLElement {
         switch (attribute) {
             case 'responsive':
                 this.#setupHTML();
+                break;
+            case 'observe-mutations':
+                this.observeMutations ? this.#connectMutationObserver() : this.#disconnectMutationObserver();
                 break;
         }
     }

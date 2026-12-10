@@ -623,6 +623,17 @@ const mutationObserverConfig = {
 };
 
 /**
+ * Configuration object for a MutationObserver used by `<fds-table>`.
+ * Has no `attributes`/`attributeFilter`, so it doesn't react to `<fds-table>`'s own `data-title` writes.
+ *
+ * @type {MutationObserverInit}
+ */
+const tableMutationObserverConfig = {
+  childList: true,
+  subtree: true
+};
+
+/**
  * Associates a label element with an (input) element.
  * If the element lacks an ID, a unique one is generated using the given prefix.
  * If no element is provided, the `for` attribute is removed from the label.
@@ -8032,10 +8043,11 @@ function registerTabs() {
 }
 /* harmony default export */ const fds_tabs = (registerTabs);
 ;// ./src/js/web-components/table/fds-table.js
+
 class FDSTable extends HTMLElement {
   // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
-  static observedAttributes = ['responsive'];
+  static observedAttributes = ['responsive', 'observe-mutations'];
 
   // #endregion
 
@@ -8049,12 +8061,27 @@ class FDSTable extends HTMLElement {
   set responsive(value) {
     value == null ? this.removeAttribute('responsive') : this.setAttribute('responsive', value);
   }
+  get observeMutations() {
+    return this.hasAttribute('observe-mutations') && this.getAttribute('observe-mutations') !== 'false';
+  }
+  set observeMutations(value) {
+    value == null ? this.removeAttribute('observe-mutations') : this.setAttribute('observe-mutations', value);
+  }
 
   // #endregion
 
   // #region - PRIVATE INSTANCE FIELDS --------------------------------------------------------------------
 
   #initialized = false;
+  #mutationObserver = null;
+
+  // #endregion
+
+  // #region - PRIVATE EVENT HANDLERS ---------------------------------------------------------------------
+
+  #handleMutations = () => {
+    this.#setupHTML();
+  };
 
   // #endregion
 
@@ -8106,6 +8133,28 @@ class FDSTable extends HTMLElement {
       });
     });
   }
+  #connectMutationObserver() {
+    if (this.#mutationObserver) return;
+    this.#mutationObserver = new MutationObserver(this.#handleMutations);
+    this.#mutationObserver.observe(this, tableMutationObserverConfig);
+  }
+  #disconnectMutationObserver() {
+    if (this.#mutationObserver) {
+      this.#mutationObserver.disconnect();
+      this.#mutationObserver = null;
+    }
+  }
+
+  // #endregion
+
+  // #region - PUBLIC METHODS -------------------------------------------------------------------------
+
+  /**
+   * Update table manually. Useful for tables where `observe-mutations` is not enabled.
+   */
+  update() {
+    this.#setupHTML();
+  }
 
   // #endregion
 
@@ -8113,6 +8162,7 @@ class FDSTable extends HTMLElement {
 
   connectedCallback() {
     this.#setupHTML();
+    if (this.observeMutations) this.#connectMutationObserver();
     this.#initialized = true;
   }
 
@@ -8121,6 +8171,7 @@ class FDSTable extends HTMLElement {
   // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
 
   disconnectedCallback() {
+    this.#disconnectMutationObserver();
     this.#initialized = false;
   }
 
@@ -8134,6 +8185,9 @@ class FDSTable extends HTMLElement {
     switch (attribute) {
       case 'responsive':
         this.#setupHTML();
+        break;
+      case 'observe-mutations':
+        this.observeMutations ? this.#connectMutationObserver() : this.#disconnectMutationObserver();
         break;
     }
   }
