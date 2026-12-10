@@ -13660,6 +13660,126 @@ fds-tabs fds-tab-panel > :last-child{
   margin-bottom:0;
 }
 
+@media (max-width: 767px){
+  fds-table[responsive=""] table,
+  fds-table[responsive=sm] table{
+    display:block;
+  }
+  fds-table[responsive=""] table thead,
+  fds-table[responsive=sm] table thead{
+    display:none;
+  }
+  fds-table[responsive=""] table tbody,
+  fds-table[responsive=""] table tr,
+  fds-table[responsive=sm] table tbody,
+  fds-table[responsive=sm] table tr{
+    display:block;
+  }
+  fds-table[responsive=""] table tr,
+  fds-table[responsive=sm] table tr{
+    border-bottom:1px solid #BFBFBF;
+  }
+  fds-table[responsive=""] table tr:last-child,
+  fds-table[responsive=sm] table tr:last-child{
+    border-bottom:0;
+  }
+  fds-table[responsive=""] table td,
+  fds-table[responsive=""] table th,
+  fds-table[responsive=sm] table td,
+  fds-table[responsive=sm] table th{
+    display:block;
+    border:0;
+    padding:16px 15px;
+  }
+  fds-table[responsive=""] table td:last-child,
+  fds-table[responsive=""] table th:last-child,
+  fds-table[responsive=sm] table td:last-child,
+  fds-table[responsive=sm] table th:last-child{
+    padding-bottom:15px;
+  }
+  fds-table[responsive=""] table td[data-title]:not([data-title=""])::before,
+  fds-table[responsive=""] table th[data-title]:not([data-title=""])::before,
+  fds-table[responsive=sm] table td[data-title]:not([data-title=""])::before,
+  fds-table[responsive=sm] table th[data-title]:not([data-title=""])::before{
+    content:attr(data-title);
+    text-align:left;
+    display:block;
+    font-weight:600;
+  }
+}
+
+@media (max-width: 991px){
+  fds-table[responsive=md] table{
+    display:block;
+  }
+  fds-table[responsive=md] table thead{
+    display:none;
+  }
+  fds-table[responsive=md] table tbody,
+  fds-table[responsive=md] table tr{
+    display:block;
+  }
+  fds-table[responsive=md] table tr{
+    border-bottom:1px solid #BFBFBF;
+  }
+  fds-table[responsive=md] table tr:last-child{
+    border-bottom:0;
+  }
+  fds-table[responsive=md] table td,
+  fds-table[responsive=md] table th{
+    display:block;
+    border:0;
+    padding:16px 15px;
+  }
+  fds-table[responsive=md] table td:last-child,
+  fds-table[responsive=md] table th:last-child{
+    padding-bottom:15px;
+  }
+  fds-table[responsive=md] table td[data-title]:not([data-title=""])::before,
+  fds-table[responsive=md] table th[data-title]:not([data-title=""])::before{
+    content:attr(data-title);
+    text-align:left;
+    display:block;
+    font-weight:600;
+  }
+}
+
+@media (max-width: 1199px){
+  fds-table[responsive=lg] table{
+    display:block;
+  }
+  fds-table[responsive=lg] table thead{
+    display:none;
+  }
+  fds-table[responsive=lg] table tbody,
+  fds-table[responsive=lg] table tr{
+    display:block;
+  }
+  fds-table[responsive=lg] table tr{
+    border-bottom:1px solid #BFBFBF;
+  }
+  fds-table[responsive=lg] table tr:last-child{
+    border-bottom:0;
+  }
+  fds-table[responsive=lg] table td,
+  fds-table[responsive=lg] table th{
+    display:block;
+    border:0;
+    padding:16px 15px;
+  }
+  fds-table[responsive=lg] table td:last-child,
+  fds-table[responsive=lg] table th:last-child{
+    padding-bottom:15px;
+  }
+  fds-table[responsive=lg] table td[data-title]:not([data-title=""])::before,
+  fds-table[responsive=lg] table th[data-title]:not([data-title=""])::before{
+    content:attr(data-title);
+    text-align:left;
+    display:block;
+    font-weight:600;
+  }
+}
+
 .fds-side-menu ul,
 .fds-side-menu ol{
   width:100%;
