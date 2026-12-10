@@ -11110,6 +11110,29 @@ fds-checkbox .table--selectable td:first-child fds-checkbox > input[type=checkbo
 .fds-checkbox .table--selectable td:first-child fds-checkbox > input[type=checkbox] + label::after{
   margin-top:calc(1.2rem - 12px);
 }
+fds-checkbox:has([data-select-all]), fds-checkbox:has([data-select-row]),
+.fds-checkbox:has([data-select-all]),
+.fds-checkbox:has([data-select-row]){
+  margin-top:0;
+  width:24px;
+  height:24px;
+}
+fds-checkbox:has([data-select-all]) input[type=checkbox], fds-checkbox:has([data-select-row]) input[type=checkbox],
+.fds-checkbox:has([data-select-all]) input[type=checkbox],
+.fds-checkbox:has([data-select-row]) input[type=checkbox]{
+  margin-top:0;
+}
+fds-checkbox:has([data-select-all]) input[type=checkbox] + label, fds-checkbox:has([data-select-row]) input[type=checkbox] + label,
+.fds-checkbox:has([data-select-all]) input[type=checkbox] + label,
+.fds-checkbox:has([data-select-row]) input[type=checkbox] + label{
+  padding-left:0;
+}
+fds-checkbox:has([data-select-all]) input[type=checkbox] + label::before, fds-checkbox:has([data-select-row]) input[type=checkbox] + label::before,
+.fds-checkbox:has([data-select-all]) input[type=checkbox] + label::before,
+.fds-checkbox:has([data-select-row]) input[type=checkbox] + label::before{
+  margin-right:0;
+  margin-top:0;
+}
 
 fds-checkbox-group,
 .fds-checkbox-group{

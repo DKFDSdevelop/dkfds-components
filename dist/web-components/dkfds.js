@@ -8047,7 +8047,7 @@ function registerTabs() {
 class FDSTable extends HTMLElement {
   // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
-  static observedAttributes = ['responsive', 'observe-mutations'];
+  static observedAttributes = ['responsive', 'observe-mutations', 'selectable'];
 
   // #endregion
 
@@ -8067,6 +8067,12 @@ class FDSTable extends HTMLElement {
   set observeMutations(value) {
     value == null ? this.removeAttribute('observe-mutations') : this.setAttribute('observe-mutations', value);
   }
+  get selectable() {
+    return this.hasAttribute('selectable') && this.getAttribute('selectable') !== 'false';
+  }
+  set selectable(value) {
+    value == null ? this.removeAttribute('selectable') : this.setAttribute('selectable', value);
+  }
 
   // #endregion
 
@@ -8082,6 +8088,22 @@ class FDSTable extends HTMLElement {
   #handleMutations = () => {
     this.#setupHTML();
   };
+  #handleSelectableChange = event => {
+    // Change event was dispatched from the Select All checkbox
+    if (event.target.matches('input[type="checkbox"][data-select-all]')) {
+      this.#updateSelectRowCheckboxes(event.target.checked);
+    }
+    // Change event was dispatched from a Select Row checkbox
+    else if (event.target.matches('input[type="checkbox"][data-select-row]')) {
+      event.target.closest('tr')?.classList.toggle('table-row-selected', event.target.checked);
+      this.#updateSelectAllCheckboxState();
+    }
+    // Change event was dispatched from something else in the fds-table and can be ignored
+    else {
+      return;
+    }
+    this.#dispatchSelectionChanged();
+  };
 
   // #endregion
 
@@ -8090,6 +8112,12 @@ class FDSTable extends HTMLElement {
   // Only looks for a direct child <table>.
   #getTable() {
     return this.querySelector(':scope > table');
+  }
+  #getSelectAllCheckbox() {
+    return this.#getTable()?.querySelector(':scope > thead input[type="checkbox"][data-select-all]') ?? null;
+  }
+  #getRowCheckboxes() {
+    return this.#getTable()?.querySelectorAll(':scope > tbody input[type="checkbox"][data-select-row]') ?? [];
   }
   #setupHTML() {
     // If the table should be responsive, add a data-title attribute on cells, which is used by
@@ -8133,6 +8161,51 @@ class FDSTable extends HTMLElement {
       });
     });
   }
+  #updateSelectRowCheckboxes(isChecked) {
+    const selectAllCheckbox = this.#getSelectAllCheckbox();
+    selectAllCheckbox?.classList.remove('mixed');
+    this.#getRowCheckboxes().forEach(checkbox => {
+      checkbox.checked = isChecked;
+      checkbox.closest('tr')?.classList.toggle('table-row-selected', isChecked);
+    });
+  }
+  #updateSelectAllCheckboxState() {
+    const selectAllCheckbox = this.#getSelectAllCheckbox();
+    if (!selectAllCheckbox) return;
+    const rowCheckboxes = this.#getRowCheckboxes();
+    const totalCheckboxes = rowCheckboxes.length;
+    const checkedNumber = Array.from(rowCheckboxes).filter(checkbox => checkbox.checked).length;
+    if (checkedNumber === totalCheckboxes) {
+      selectAllCheckbox.classList.remove('mixed');
+      selectAllCheckbox.indeterminate = false;
+      selectAllCheckbox.checked = true;
+    } else if (checkedNumber === 0) {
+      selectAllCheckbox.classList.remove('mixed');
+      selectAllCheckbox.indeterminate = false;
+      selectAllCheckbox.checked = false;
+    } else {
+      selectAllCheckbox.classList.add('mixed');
+      selectAllCheckbox.indeterminate = true;
+    }
+  }
+  #dispatchSelectionChanged() {
+    const rowCheckboxes = this.#getRowCheckboxes();
+    const totalCheckboxes = rowCheckboxes.length;
+    const checkedNumber = Array.from(rowCheckboxes).filter(checkbox => checkbox.checked).length;
+    this.dispatchEvent(new CustomEvent('fds-table-selection-changed', {
+      bubbles: true,
+      detail: {
+        checkedNumber,
+        totalCheckboxes
+      }
+    }));
+  }
+  #addEventListeners() {
+    this.addEventListener('change', this.#handleSelectableChange);
+  }
+  #removeEventListeners() {
+    this.removeEventListener('change', this.#handleSelectableChange);
+  }
   #connectMutationObserver() {
     if (this.#mutationObserver) return;
     this.#mutationObserver = new MutationObserver(this.#handleMutations);
@@ -8163,6 +8236,10 @@ class FDSTable extends HTMLElement {
   connectedCallback() {
     this.#setupHTML();
     if (this.observeMutations) this.#connectMutationObserver();
+    if (this.selectable) {
+      this.#addEventListeners();
+      this.#updateSelectAllCheckboxState();
+    }
     this.#initialized = true;
   }
 
@@ -8171,6 +8248,7 @@ class FDSTable extends HTMLElement {
   // #region - REMOVED FROM DOCUMENT ----------------------------------------------------------------------
 
   disconnectedCallback() {
+    this.#removeEventListeners();
     this.#disconnectMutationObserver();
     this.#initialized = false;
   }
@@ -8188,6 +8266,14 @@ class FDSTable extends HTMLElement {
         break;
       case 'observe-mutations':
         this.observeMutations ? this.#connectMutationObserver() : this.#disconnectMutationObserver();
+        break;
+      case 'selectable':
+        if (this.selectable) {
+          this.#addEventListeners();
+          this.#updateSelectAllCheckboxState();
+        } else {
+          this.#removeEventListeners();
+        }
         break;
     }
   }

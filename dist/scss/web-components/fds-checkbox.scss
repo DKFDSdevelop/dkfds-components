@@ -213,4 +213,24 @@ fds-checkbox,
             }
         }
     }
+
+    &:has([data-select-all]),
+    &:has([data-select-row]) {
+        margin-top: 0;
+        width: $checkbox-radio-size;
+        height: $checkbox-radio-size;
+
+        input[type="checkbox"] {
+            margin-top: 0;
+
+            & + label {
+                padding-left: 0;
+
+                &::before {
+                    margin-right: 0;
+                    margin-top: 0;
+                }
+            }
+        }
+    }
 }
