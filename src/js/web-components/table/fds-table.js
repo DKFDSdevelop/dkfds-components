@@ -67,11 +67,33 @@ class FDSTable extends HTMLElement {
     }
 
     #getSelectAllCheckbox() {
-        return this.#getTable()?.querySelector(':scope > thead input[type="checkbox"][data-select-all]') ?? null;
+        const selectAllCheckboxes = this.#getTable()?.querySelectorAll(':scope > thead input[type="checkbox"][data-select-all]') ?? [];
+
+        if (selectAllCheckboxes.length > 1) {
+            console.warn(`<fds-table> found ${selectAllCheckboxes.length} 'Select All' checkboxes in <thead>. Only one is supported.`);
+        }
+
+        return selectAllCheckboxes[0] ?? null;
     }
 
     #getRowCheckboxes() {
-        return this.#getTable()?.querySelectorAll(':scope > tbody input[type="checkbox"][data-select-row]') ?? [];
+        const rows = this.#getTable()?.querySelectorAll(':scope > tbody > tr') ?? [];
+        const rowCheckboxes = [];
+
+        rows.forEach((row, index) => {
+            const checkboxes = row.querySelectorAll(':scope input[type="checkbox"][data-select-row]');
+
+            if (checkboxes.length > 1) {
+                console.warn(`<fds-table> found ${checkboxes.length} 'Select Row' checkboxes in row ${index + 1}. Only one is supported in each row.`);
+            }
+
+            // Rows without a data-select-row checkbox are intentionally skipped (not selectable).
+            if (checkboxes.length > 0) {
+                rowCheckboxes.push(checkboxes[0]);
+            }
+        });
+
+        return rowCheckboxes;
     }
 
     #setupHTML() {

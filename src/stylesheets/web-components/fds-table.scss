@@ -64,3 +64,18 @@ fds-table[responsive="lg"] table {
         @include -responsive-table-base;
     }
 }
+
+// Mirroring .table--selectable in components/_table.scss
+fds-table[selectable]:not([selectable="false"]) table {
+    tbody tr:hover,
+    &.table--zebra tr:nth-child(even):hover,
+    &.table--zebra tr:nth-child(odd):hover {
+        background-color: func.color(vars.$table-selectable-hover-background-color);
+    }
+
+    &.table--zebra tr.table-row-selected:nth-child(even),
+    &.table--zebra tr.table-row-selected:nth-child(odd),
+    tr.table-row-selected {
+        background-color: func.color(vars.$table-selectable-selected-background-color);
+    }
+}

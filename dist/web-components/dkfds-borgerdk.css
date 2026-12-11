@@ -13803,6 +13803,14 @@ fds-tabs fds-tab-panel > :last-child{
   }
 }
 
+fds-table[selectable]:not([selectable=false]) table tbody tr:hover, fds-table[selectable]:not([selectable=false]) table.table--zebra tr:nth-child(even):hover, fds-table[selectable]:not([selectable=false]) table.table--zebra tr:nth-child(odd):hover{
+  background-color:#F5F5F5;
+}
+fds-table[selectable]:not([selectable=false]) table.table--zebra tr.table-row-selected:nth-child(even), fds-table[selectable]:not([selectable=false]) table.table--zebra tr.table-row-selected:nth-child(odd),
+fds-table[selectable]:not([selectable=false]) table tr.table-row-selected{
+  background-color:#DCDCDC;
+}
+
 .fds-side-menu ul,
 .fds-side-menu ol{
   width:100%;
