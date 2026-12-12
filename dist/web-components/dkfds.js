@@ -8174,6 +8174,18 @@ class FDSTable extends HTMLElement {
         // Never overwrite a data-title already set.
         if (cellEls[i].hasAttribute('data-title')) return;
 
+        // The select-all checkbox column's header text (e.g. "Vælg alle rækker") does not
+        // describe what each row's own checkbox does, so use that row's own label instead
+        // (e.g. "Vælg række").
+        const selectAllCheckbox = headerCellEl.querySelector('input[type="checkbox"][data-select-all]');
+        if (selectAllCheckbox) {
+          const rowLabel = cellEls[i].querySelector('label');
+          if (rowLabel) {
+            cellEls[i].setAttribute('data-title', rowLabel.textContent.trim());
+          }
+          return;
+        }
+
         // Sortable columns wrap their label in a button with a sort icon. If there is a sort button, 
         // use the button's own text (not the icon) as the title.
         const sortButton = headerCellEl.querySelector('.button.button-unstyled');
