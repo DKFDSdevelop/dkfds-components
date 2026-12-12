@@ -30,6 +30,8 @@ class FDSTable extends HTMLElement {
 
     #initialized = false;
     #mutationObserver = null;
+    #lastDispatchedCheckedNumber = null;
+    #lastDispatchedTotalCheckboxes = null;
 
     // #endregion
 
@@ -37,6 +39,11 @@ class FDSTable extends HTMLElement {
 
     #handleMutations = () => {
         this.#setupHTML();
+
+        if (this.selectable) {
+            this.#updateSelectAllCheckboxState();
+            this.#dispatchSelectionChanged();
+        }
     };
 
     #handleSelectableChange = (event) => {
@@ -182,6 +189,15 @@ class FDSTable extends HTMLElement {
         const totalCheckboxes = rowCheckboxes.length;
         const checkedNumber = Array.from(rowCheckboxes).filter(checkbox => checkbox.checked).length;
 
+        // Skip the event dispatch if nothing actually changed since the last dispatch to avoid
+        // infinite looping in the the MutationObserver.
+        if (checkedNumber === this.#lastDispatchedCheckedNumber && totalCheckboxes === this.#lastDispatchedTotalCheckboxes) {
+            return;
+        }
+
+        this.#lastDispatchedCheckedNumber = checkedNumber;
+        this.#lastDispatchedTotalCheckboxes = totalCheckboxes;
+
         this.dispatchEvent(new CustomEvent('fds-table-selection-changed', {
             bubbles: true,
             detail: { checkedNumber, totalCheckboxes }
@@ -200,6 +216,7 @@ class FDSTable extends HTMLElement {
         if (this.#mutationObserver) return;
         this.#mutationObserver = new MutationObserver(this.#handleMutations);
         this.#mutationObserver.observe(this, tableMutationObserverConfig);
+        this.#handleMutations(); // Catch up on any changes made while the observer was disconnected
     }
 
     #disconnectMutationObserver() {
