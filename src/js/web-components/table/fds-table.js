@@ -4,7 +4,7 @@ class FDSTable extends HTMLElement {
 
     // #region - ATTRIBUTES (can invoke attributeChangedCallback()) -----------------------------------------
 
-    static observedAttributes = ['responsive', 'observe-mutations', 'selectable'];
+    static observedAttributes = ['responsive', 'observe-mutations', 'selectable', 'horizontal-scroll'];
 
     // #endregion
 
@@ -23,6 +23,9 @@ class FDSTable extends HTMLElement {
 
     get selectable() { return this.hasAttribute('selectable') && this.getAttribute('selectable') !== 'false'; }
     set selectable(value) { value == null ? this.removeAttribute('selectable') : this.setAttribute('selectable', value); }
+
+    get horizontalScroll() { return this.hasAttribute('horizontal-scroll') && this.getAttribute('horizontal-scroll') !== 'false'; }
+    set horizontalScroll(value) { value == null ? this.removeAttribute('horizontal-scroll') : this.setAttribute('horizontal-scroll', value); }
 
     // #endregion
 
@@ -215,6 +218,14 @@ class FDSTable extends HTMLElement {
         }));
     }
 
+    #ensureTabIndexForScroll() {
+        // tabindex is a common attribute and could have been added by a developer. 
+        // Set it, if it is missing, but never remove it.
+        if (this.horizontalScroll && !this.hasAttribute('tabindex')) {
+            this.setAttribute('tabindex', '0');
+        }
+    }
+
     #addEventListeners() {
         this.addEventListener('change', this.#handleSelectableChange);
     }
@@ -259,6 +270,7 @@ class FDSTable extends HTMLElement {
             this.#addEventListeners();
             this.#updateSelectAllCheckboxState();
         }
+        this.#ensureTabIndexForScroll();
         this.#initialized = true;
     }
 
@@ -300,6 +312,11 @@ class FDSTable extends HTMLElement {
                 else {
                     this.#removeEventListeners();
                 }
+                break;
+
+            case 'horizontal-scroll':
+
+                this.#ensureTabIndexForScroll();
                 break;
         }
     }
