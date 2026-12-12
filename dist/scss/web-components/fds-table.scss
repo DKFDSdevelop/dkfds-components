@@ -73,9 +73,9 @@ fds-table[selectable]:not([selectable="false"]) table {
         background-color: func.color(vars.$table-selectable-hover-background-color);
     }
 
-    &.table--zebra tr.table-row-selected:nth-child(even),
-    &.table--zebra tr.table-row-selected:nth-child(odd),
-    tr.table-row-selected {
+    &.table--zebra tr:has(input[type="checkbox"][data-select-row]:checked):not(:hover):nth-child(even),
+    &.table--zebra tr:has(input[type="checkbox"][data-select-row]:checked):not(:hover):nth-child(odd),
+    tr:has(input[type="checkbox"][data-select-row]:checked):not(:hover) {
         background-color: func.color(vars.$table-selectable-selected-background-color);
     }
 }

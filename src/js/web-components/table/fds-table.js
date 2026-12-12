@@ -53,7 +53,6 @@ class FDSTable extends HTMLElement {
         }
         // Change event was dispatched from a Select Row checkbox
         else if (event.target.matches('input[type="checkbox"][data-select-row]')) {
-            event.target.closest('tr')?.classList.toggle('table-row-selected', event.target.checked);
             this.#updateSelectAllCheckboxState();
         }
         // Change event was dispatched from something else in the fds-table and can be ignored
@@ -169,7 +168,6 @@ class FDSTable extends HTMLElement {
 
         this.#getRowCheckboxes().forEach(checkbox => {
             checkbox.checked = isChecked;
-            checkbox.closest('tr')?.classList.toggle('table-row-selected', isChecked);
         });
     }
 

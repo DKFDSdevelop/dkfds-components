@@ -8101,7 +8101,6 @@ class FDSTable extends HTMLElement {
     }
     // Change event was dispatched from a Select Row checkbox
     else if (event.target.matches('input[type="checkbox"][data-select-row]')) {
-      event.target.closest('tr')?.classList.toggle('table-row-selected', event.target.checked);
       this.#updateSelectAllCheckboxState();
     }
     // Change event was dispatched from something else in the fds-table and can be ignored
@@ -8174,9 +8173,9 @@ class FDSTable extends HTMLElement {
         // Never overwrite a data-title already set.
         if (cellEls[i].hasAttribute('data-title')) return;
 
-        // The select-all checkbox column's header text (e.g. "Vælg alle rækker") does not
-        // describe what each row's own checkbox does, so use that row's own label instead
-        // (e.g. "Vælg række").
+        // When the table has selectable rows, the select-all checkbox in the column's header 
+        // (e.g. labelled "Vælg alle rækker") does not describe what each row's own checkbox does, 
+        // so use that row's own label instead (e.g. "Vælg række").
         const selectAllCheckbox = headerCellEl.querySelector('input[type="checkbox"][data-select-all]');
         if (selectAllCheckbox) {
           const rowLabel = cellEls[i].querySelector('label');
@@ -8201,7 +8200,6 @@ class FDSTable extends HTMLElement {
     selectAllCheckbox?.classList.remove('mixed');
     this.#getRowCheckboxes().forEach(checkbox => {
       checkbox.checked = isChecked;
-      checkbox.closest('tr')?.classList.toggle('table-row-selected', isChecked);
     });
   }
   #updateSelectAllCheckboxState() {
