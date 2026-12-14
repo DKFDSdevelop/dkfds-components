@@ -17,6 +17,17 @@ export const mutationObserverConfig = {
 }
 
 /**
+ * Configuration object for a MutationObserver used by `<fds-table>`.
+ * Has no `attributes`/`attributeFilter`, so it doesn't react to `<fds-table>`'s own `data-title` writes.
+ *
+ * @type {MutationObserverInit}
+ */
+export const tableMutationObserverConfig = {
+    childList: true,
+    subtree: true
+}
+
+/**
  * Associates a label element with an (input) element.
  * If the element lacks an ID, a unique one is generated using the given prefix.
  * If no element is provided, the `for` attribute is removed from the label.
